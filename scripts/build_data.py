@@ -50,16 +50,37 @@ APP_TOKEN = os.environ.get("SOCRATA_APP_TOKEN", "").strip()
 # Download
 # --------------------------------------------------------------------------
 
+_token_ok = bool(APP_TOKEN)  # switched off for the rest of the run if a portal rejects it
+
+
 def http_get_json(url, retries=4):
-    headers = {"Accept": "application/json", "User-Agent": "kelvin-building-energy-index/1.0"}
-    if APP_TOKEN:
-        headers["X-App-Token"] = APP_TOKEN
+    global _token_ok
     last = None
     for attempt in range(retries):
+        headers = {"Accept": "application/json", "User-Agent": "kelvin-building-energy-index/1.1 (+https://www.kel.vin)"}
+        if _token_ok:
+            headers["X-App-Token"] = APP_TOKEN
         try:
             req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=180) as resp:
                 return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            body = ""
+            try:
+                body = exc.read().decode("utf-8", "replace")[:300]
+            except Exception:
+                pass
+            last = f"HTTP {exc.code}: {body or exc.reason}"
+            if exc.code == 403 and _token_ok:
+                # Most often an invalid SOCRATA_APP_TOKEN (e.g. the Secret Token was pasted
+                # instead of the App Token). Carry on without it rather than failing.
+                print(f"  ! Portal refused the app token ({last.strip()}). "
+                      "Continuing WITHOUT a token - check the SOCRATA_APP_TOKEN secret.", file=sys.stderr)
+                _token_ok = False
+                continue
+            if exc.code in (400, 404):
+                break  # retrying won't help
+            time.sleep(3 * (attempt + 1))
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
             last = exc
             time.sleep(3 * (attempt + 1))
