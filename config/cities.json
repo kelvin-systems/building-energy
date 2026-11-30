@@ -1,0 +1,115 @@
+{
+  "_comment": "One entry per jurisdiction. 'fields' maps our standard names to the column names in that city's Socrata open-data dataset. Leave a field out (or null) if the dataset doesn't have it. To add a city, copy an entry, change the values, and commit - the next refresh picks it up.",
+  "cities": [
+    {
+      "slug": "new-york-city",
+      "name": "New York City",
+      "law": "Local Law 84 / LL97",
+      "state": "NY",
+      "domain": "data.cityofnewyork.us",
+      "dataset": "5zyy-y8am",
+      "source_url": "https://data.cityofnewyork.us/d/5zyy-y8am",
+      "area_label": "Borough",
+      "fields": {
+        "id": "property_id",
+        "name": "property_name",
+        "address": "address_1",
+        "year": "report_year",
+        "type": "primary_property_type_self",
+        "gfa": "property_gfa_self_reported",
+        "score": "energy_star_score",
+        "eui": "site_eui_kbtu_ft",
+        "ghg": "total_location_based_ghg",
+        "area": "borough"
+      }
+    },
+    {
+      "slug": "chicago",
+      "name": "Chicago",
+      "law": "Chicago Energy Benchmarking Ordinance",
+      "state": "IL",
+      "domain": "data.cityofchicago.org",
+      "dataset": "xq83-jr8c",
+      "source_url": "https://data.cityofchicago.org/d/xq83-jr8c",
+      "area_label": "Community area",
+      "fields": {
+        "id": "id",
+        "name": "property_name",
+        "address": "address",
+        "year": "data_year",
+        "type": "primary_property_type",
+        "gfa": "gross_floor_area_buildings_sq_ft",
+        "score": "energy_star_score",
+        "eui": "site_eui_kbtu_sq_ft",
+        "ghg": "total_ghg_emissions_metric_tons_co2e",
+        "area": "community_area"
+      }
+    },
+    {
+      "slug": "seattle",
+      "name": "Seattle",
+      "law": "SMC 22.920 Energy Benchmarking",
+      "state": "WA",
+      "domain": "cos-data.seattle.gov",
+      "dataset": "teqw-tu6e",
+      "source_url": "https://cos-data.seattle.gov/d/teqw-tu6e",
+      "area_label": null,
+      "fields": {
+        "id": "osebuildingid",
+        "name": "buildingname",
+        "address": "address",
+        "year": "datayear",
+        "type": "epapropertytype",
+        "gfa": "propertygfatotal",
+        "score": "energystarscore",
+        "eui": "siteeui_kbtu_sf",
+        "ghg": "totalghgemissions",
+        "area": null
+      }
+    },
+    {
+      "slug": "san-francisco",
+      "name": "San Francisco",
+      "law": "Environment Code Ch. 20",
+      "state": "CA",
+      "domain": "data.sf.gov",
+      "dataset": "96ck-qcfe",
+      "source_url": "https://data.sfgov.org/d/96ck-qcfe",
+      "area_label": null,
+      "fields": {
+        "id": "parcel_number",
+        "name": "building_name",
+        "address": "building_address",
+        "year": "benchmark_year",
+        "type": "property_type",
+        "gfa": "floor_area",
+        "score": "energy_star_score",
+        "eui": "site_eui",
+        "ghg": "total_ghg_emissions",
+        "area": null
+      }
+    },
+    {
+      "slug": "los-angeles",
+      "name": "Los Angeles",
+      "law": "EBEWE Program",
+      "state": "CA",
+      "domain": "data.lacity.org",
+      "dataset": "9yda-i4ya",
+      "source_url": "https://data.lacity.org/d/9yda-i4ya",
+      "area_label": null,
+      "fields": {
+        "id": "building_id",
+        "name": null,
+        "address": "building_address",
+        "year": "program_year",
+        "type": "primary_property_1",
+        "gfa": "property_gfa_1",
+        "score": "energy_star_score",
+        "eui": "site_eui",
+        "ghg": "total_ghg_emissions",
+        "area": null
+      }
+    }
+  ]
+}
