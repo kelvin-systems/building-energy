@@ -279,7 +279,7 @@
         "’s " + esc(d.report_year) + " disclosures." + (d.stale ? " (This week’s refresh failed, so this is the most recent successful download.)" : "") + "</p>" +
         (d.partial_year ? '<div class="kbe-banner">' + esc(d.partial_year) + " filings are still coming in, so this shows " + esc(d.report_year) + ", the latest complete year.</div>" : "") +
         tabs("seg", [["mf", "Multifamily", segmentPanel("multifamily", d)], ["un", "Universities", segmentPanel("university", d)]]) + "</section>" +
-        '<section class="kbe-section"><h2>Building rankings</h2><p class="kbe-lede">Rankings include buildings of 25,000 ft² and up with an ENERGY STAR score.</p>' +
+        '<section class="kbe-section"><h2>Building rankings</h2><p class="kbe-lede">Rankings include buildings of 25,000 ft² and up with an ENERGY STAR score, leaving out the most extreme 2% of energy-use values at each end as likely reporting errors.</p>' +
         tabs("rank", [["best", "Most efficient apartments", buildingTable(d.most_efficient_mf)], ["worst", "Least efficient apartments", buildingTable(d.least_efficient_mf)],
           ["univ", "Largest university buildings", buildingTable(d.universities)], ["emit", "Biggest emitters", buildingTable(d.top_emitters)]]) + "</section>" +
         (d.trend.length > 1 ? '<section class="kbe-section kbe-grid2"><div class="kbe-card"><h3>Buildings reporting by year</h3><p class="kbe-note">Multifamily and university disclosures</p><div class="kbe-trend">' +
