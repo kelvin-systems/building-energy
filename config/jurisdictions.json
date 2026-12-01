@@ -1,0 +1,596 @@
+{
+  "_comment": "Every jurisdiction shown on the site. 'policy' is maintained by hand (verified against the linked official source on 'verified'). 'data' (optional) tells scripts/build_data.py where to download building-level benchmarking data; jurisdictions without it get a policy + incentives profile only. Field values in 'fields' may be a column name, a list of candidate column names (first one found wins), or an object: {\"sum\": [..]} or {\"field\": .., \"scale\": ..}.",
+  "verified": "2026-12-01",
+  "jurisdictions": [
+    {
+      "slug": "new-york-city", "name": "New York City", "state": "NY", "region": "Northeast", "type": "city",
+      "policy": {
+        "kind": "beps", "law": "Local Law 97 (emissions limits) + Local Law 84 (benchmarking)",
+        "covers": "Buildings over 25,000 sq ft, or two or more buildings on one tax lot over 50,000 sq ft. Multifamily and university buildings are covered.",
+        "schedule": "Annual benchmarking and emissions reports due May 1. Emissions limits apply from 2024 for most buildings and tighten in 2030; buildings with rent-regulated or income-restricted units follow later dates or a prescriptive path (Article 321).",
+        "penalties": "$268 per metric ton of CO2e over the building's limit, every year; late reports $0.50 per sq ft per month.",
+        "url": "https://www.nyc.gov/assets/buildings/pdf/article_320_guide.pdf"
+      },
+      "data": {"type": "socrata", "domain": "data.cityofnewyork.us", "dataset": "5zyy-y8am",
+        "fields": {"id": "property_id", "name": "property_name", "address": "address_1", "year": "report_year", "type": "primary_property_type_self", "gfa": "property_gfa_self_reported", "score": "energy_star_score", "eui": "site_eui_kbtu_ft", "ghg": "total_location_based_ghg", "area": "borough"},
+        "source_url": "https://data.cityofnewyork.us/d/5zyy-y8am", "area_label": "Borough"}
+    },
+    {
+      "slug": "boston", "name": "Boston", "state": "MA", "region": "Northeast", "type": "city",
+      "policy": {
+        "kind": "beps", "law": "BERDO 2.0 (Building Emissions Reduction and Disclosure Ordinance)",
+        "covers": "Residential buildings with 15+ units and non-residential buildings of 20,000+ sq ft, including university buildings.",
+        "schedule": "Annual reports due May 15. Emissions limits began in 2025 for buildings with 35+ units (or 35,000+ sq ft) and start in 2030 for 15–34 units (or 20,000–34,999 sq ft); limits tighten every five years to net zero in 2050.",
+        "penalties": "Owners over the limit can make an Alternative Compliance Payment of $234 per metric ton of CO2e; ordinance fines of up to $1,000 per day apply to non-compliance.",
+        "url": "https://www.boston.gov/departments/environment/berdo"
+      },
+      "data": {"type": "ckan_xlsx", "base": "https://data.boston.gov", "package": "building-emissions-reduction-and-disclosure-ordinance",
+        "file_regex": "^(20\\d\\d)-(berdo-data-disclosure|reported-energy-and-water-metrics)", "year_offset": -1, "max_files": 3, "header_contains": "BERDO ID",
+        "fields": {"id": "BERDO ID", "address": "Building Address", "type": "Largest Property Type", "gfa": "Reported Gross Floor Area (Sq Ft)", "score": "Energy Star Score", "eui": "Site EUI (Energy Use Intensity kBtu/ft2)", "ghg": {"field": "Estimated Total GHG Emissions (kgCO2e)", "scale": 0.001}},
+        "source_url": "https://data.boston.gov/dataset/building-emissions-reduction-and-disclosure-ordinance"}
+    },
+    {
+      "slug": "cambridge", "name": "Cambridge", "state": "MA", "region": "Northeast", "type": "city",
+      "policy": {
+        "kind": "beps", "law": "BEUDO (Building Energy Use Disclosure Ordinance), amended 2023",
+        "covers": "Non-residential properties of 25,000+ sq ft (including university buildings) must cut emissions; residential properties with 50+ units report energy use only.",
+        "schedule": "Annual reports due May 1. Non-residential properties of 100,000+ sq ft reach zero emissions in 2035; 25,000–99,999 sq ft reach zero in 2050, with interim cuts against each building's own baseline.",
+        "penalties": "Written warning, then up to $300 per day. Alternative Compliance Credits cost $234 per metric ton (2026–29).",
+        "url": "https://www.cambridgema.gov/Departments/officeofsustainability/buildingenergyusedisclosureordinance"
+      },
+      "data": {"type": "socrata", "domain": "data.cambridgema.gov", "dataset": "72g6-j7aq",
+        "fields": {"id": "reporting_id", "address": "address", "year": "data_year", "type": "primary_property_type_self_selected", "gfa": "property_gfa_self_reported_ft2", "score": "energy_star_score", "eui": "site_eui_kbtu_ft2", "ghg": "total_ghg_emissions_metric_tons_co2e"},
+        "source_url": "https://data.cambridgema.gov/d/72g6-j7aq"}
+    },
+    {
+      "slug": "newton", "name": "Newton", "state": "MA", "region": "Northeast", "type": "city",
+      "policy": {
+        "kind": "beps", "law": "Newton BERDO (adopted December 2024)",
+        "covers": "Buildings of 20,000+ sq ft. Non-residential buildings (including institutional) face emissions limits; residential buildings with central heat report only.",
+        "schedule": "Reports due September 15 each year. Non-residential limits phase in from 2027 (100,000+ sq ft) to 2030 (20,000–34,999 sq ft), reaching net zero in 2050.",
+        "penalties": "$300 per day per violation; Alternative Compliance Payment of $234 per metric ton for non-residential buildings over their limit.",
+        "url": "https://www.newtonma.gov/home/showpublisheddocument/125861/638721088827570000"
+      },
+      "data_note": "The ordinance requires Newton to publish building data each year; no dataset has been released yet."
+    },
+    {
+      "slug": "massachusetts", "name": "Massachusetts (statewide)", "state": "MA", "region": "Northeast", "type": "state",
+      "policy": {
+        "kind": "benchmarking", "law": "Large Building Energy Reporting (LBER), 225 CMR 27.00",
+        "covers": "All buildings of 20,000+ sq ft statewide, including multifamily, condominiums and university buildings. Buildings reporting under Boston's BERDO or Cambridge's BEUDO count as compliant.",
+        "schedule": "Annual reporting due June 30; the state publishes results each fall.",
+        "penalties": "No performance requirement.",
+        "url": "https://www.mass.gov/info-details/large-building-energy-reporting-policy"
+      },
+      "data_link": "https://mass.gov/info-details/large-building-energy-reporting-results"
+    },
+    {
+      "slug": "providence", "name": "Providence", "state": "RI", "region": "Northeast", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Building Energy Reporting Ordinance (BERO)",
+        "covers": "Buildings of 20,000+ sq ft; residential buildings with 15 or fewer units are exempt.",
+        "schedule": "Reports due May 15. Private buildings of 50,000+ sq ft began in 2025; 20,000–49,999 sq ft from 2026.",
+        "penalties": "No performance requirement.",
+        "url": "https://www.providenceri.gov/wp-content/uploads/2025/11/BERO-Benchmarking-Compliance-Guide-v1-1.pdf"
+      },
+      "data_note": "Providence has published data for city-owned buildings only so far."
+    },
+    {
+      "slug": "portland-me", "name": "Portland, ME", "state": "ME", "region": "Northeast", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Energy and Water Benchmarking Ordinance (2016)",
+        "covers": "Non-residential buildings of 20,000+ sq ft and residential buildings with 50+ units. Multi-tenant buildings are exempt until about 2027.",
+        "schedule": "Reports due May 1 each year.",
+        "penalties": "No performance requirement.",
+        "url": "https://www.buildingrating.org/jurisdiction/Portland-ME"
+      },
+      "data_note": "Portland publishes property-level tables in its annual benchmarking reports (PDF)."
+    },
+    {
+      "slug": "new-jersey", "name": "New Jersey (statewide)", "state": "NJ", "region": "Northeast", "type": "state",
+      "policy": {
+        "kind": "benchmarking", "law": "Clean Energy Act of 2018 benchmarking",
+        "covers": "Commercial buildings (tax class 4A) and apartment buildings with 5+ units (class 4C) over 25,000 sq ft. Condominiums and co-ops are excluded.",
+        "schedule": "Annual reports due July 1.",
+        "penalties": "No fines and no performance requirement.",
+        "url": "https://njcleanenergy.com/residential/programs/energy-water-benchmarking/covered-buildings"
+      },
+      "data_note": "New Jersey has not yet published building-level results."
+    },
+    {
+      "slug": "pittsburgh", "name": "Pittsburgh", "state": "PA", "region": "Northeast", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Building Benchmarking Ordinance (2016)",
+        "covers": "Non-residential buildings of 50,000+ sq ft (including university buildings) and city-owned buildings. Apartment buildings are not covered.",
+        "schedule": "Annual reports due June 1.",
+        "penalties": "No performance requirement.",
+        "url": "https://www.pittsburghpa.gov/Business-Development/Sustainability/Building-Benchmarking-Compliance"
+      },
+      "data_note": "Pittsburgh has not published private-building results."
+    },
+    {
+      "slug": "philadelphia", "name": "Philadelphia", "state": "PA", "region": "Mid-Atlantic", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Building Energy Benchmarking + Building Energy Performance Program (tune-ups)",
+        "covers": "Commercial and multifamily buildings of 50,000+ sq ft benchmark annually. Non-residential buildings of 50,000+ sq ft, including university buildings, must also complete a tune-up or prove high performance.",
+        "schedule": "Annual benchmarking; tune-ups on a recurring cycle by building size.",
+        "penalties": "$2,000 fine for missing the tune-up requirement.",
+        "url": "https://www.phila.gov/programs/building-energy-performance-program"
+      },
+      "data": {"type": "arcgis", "url_template": "https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/properties_reported_{year}/FeatureServer/0", "max_years": 3,
+        "fields": {"id": "portfolio_manager_id", "name": "property_name", "address": "street_address", "year": "data_year", "type": ["primary_prop_type_epa_calc", "primary_property_type_epa_calculated"], "gfa": ["total_floor_area_bld_pk_ft2", "total_floor_area"], "score": "energy_star_score", "eui": ["site_eui_kbtuft2", "site_eui_kbtu_ft2"], "ghg": ["total_ghg_emissions_mtco2e", "total_ghg_emissions"]},
+        "source_url": "https://opendataphilly.org/datasets/large-building-energy-benchmarking-data"}
+    },
+    {
+      "slug": "washington-dc", "name": "Washington, DC", "state": "DC", "region": "Mid-Atlantic", "type": "city",
+      "policy": {
+        "kind": "beps", "law": "Building Energy Performance Standards (BEPS) + benchmarking",
+        "covers": "Privately owned buildings of 25,000+ sq ft today, extending to 10,000+ sq ft in later cycles. Multifamily and university buildings are covered.",
+        "schedule": "Cycle 1 (multifamily standard: ENERGY STAR 66) ends December 31, 2026. Cycle 2 begins January 1, 2027; Cycle 3 (10,000+ sq ft) in 2033.",
+        "penalties": "Up to $10 per sq ft, capped at $7.5 million per property.",
+        "url": "https://dc.beam-portal.org/helpdesk/kb/BEPS/"
+      },
+      "data": {"type": "arcgis", "url": "https://maps2.dcgis.dc.gov/DCGIS/rest/services/DCGIS_DATA/Environment_Energy_WebMercator/FeatureServer/45",
+        "fields": {"id": "PMPROPERTYID", "name": "PROPERTYNAME", "address": "ADDRESSOFRECORD", "year": "REPORTINGYEAR", "type": ["PRIMARYPROPERTYTYPE_EPACALC", "PRIMARYPROPERTYTYPE_SELFSELECT"], "gfa": "REPORTEDBUILDINGGROSSFLOORAREA", "score": "ENERGYSTARSCORE", "eui": "SITEEUI_KBTU_FT", "ghg": "TOTGHGEMISSIONS_METRICTONSCO2E", "area": "WARD"},
+        "source_url": "https://opendata.dc.gov/datasets/DCGIS::building-energy-benchmarking", "area_label": "Ward"}
+    },
+    {
+      "slug": "maryland", "name": "Maryland (statewide)", "state": "MD", "region": "Mid-Atlantic", "type": "state",
+      "policy": {
+        "kind": "beps", "law": "Maryland Building Energy Performance Standards (BEPS)",
+        "covers": "Buildings of 35,000+ sq ft, including multifamily and university buildings.",
+        "schedule": "Annual benchmarking since 2025; emissions performance standards begin in 2030.",
+        "penalties": "Alternative compliance payment starting at $230 per metric ton, rising $4 per ton and adjusted for inflation.",
+        "url": "https://mde.maryland.gov/programs/air/ClimateChange/Clean-Buildings/Pages/BEPS.aspx"
+      },
+      "data_link": "https://data.imap.maryland.gov/datasets/maryland::maryland-beps-covered-buildings"
+    },
+    {
+      "slug": "montgomery-county", "name": "Montgomery County, MD", "state": "MD", "region": "Mid-Atlantic", "type": "county",
+      "policy": {
+        "kind": "beps", "law": "County Building Energy Performance Standards (2022) + benchmarking",
+        "covers": "Buildings of 25,000+ sq ft, including multifamily and university buildings. State BEPS also applies to 35,000+ sq ft.",
+        "schedule": "Annual benchmarking with third-party data verification every three years; site-energy performance standards phase in over the coming decade.",
+        "penalties": "$500 for a first offense, $750 for repeat offenses.",
+        "url": "https://www.montgomerycountymd.gov/department-environmental-protection/energy/energy-commercial-multifamily/enforcement"
+      },
+      "data": {"type": "socrata_discover", "domain": "data.montgomerycountymd.gov", "query": "Energy Benchmarking All Sites", "name_regex": "^(20\\d\\d) Energy Benchmarking All Sites$", "max_datasets": 3,
+        "fields": {"id": "espm_property_id", "name": "building_name", "address": "address", "year": "reporting_year_start_date", "type": ["primary_property_type_epa", "primary_property_type_self"], "gfa": "reported_property_gross_floor", "score": "energy_star_score", "eui": "site_eui", "ghg": "total_ghg_emissions_metric"},
+        "source_url": "https://data.montgomerycountymd.gov"}
+    },
+    {
+      "slug": "atlanta", "name": "Atlanta", "state": "GA", "region": "South", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Commercial Buildings Energy Efficiency Ordinance",
+        "covers": "Commercial and multifamily buildings over 25,000 sq ft.",
+        "schedule": "Annual benchmarking; an ASHRAE Level 2 energy audit every 10 years.",
+        "penalties": "Fines for late reporting.",
+        "url": "https://www.benchmarkatl.com/"
+      }
+    },
+    {
+      "slug": "new-orleans", "name": "New Orleans", "state": "LA", "region": "South", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Energy Use Benchmarking and Reporting ordinance",
+        "covers": "Non-residential and multifamily buildings: 50,000+ sq ft from 2026; 20,000–49,999 sq ft from 2027.",
+        "schedule": "Annual reporting, phased in from 2026.",
+        "penalties": "Fines after a one-year grace period, capped per violation.",
+        "url": null
+      }
+    },
+    {
+      "slug": "indianapolis", "name": "Indianapolis", "state": "IN", "region": "Midwest", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Building benchmarking ordinance",
+        "covers": "Buildings over 50,000 sq ft; public buildings over 25,000 sq ft.",
+        "schedule": "Annual benchmarking; no performance requirement. Data is expected to be public from 2026.",
+        "penalties": "Not confirmed.",
+        "url": null
+      }
+    },
+    {
+      "slug": "columbus", "name": "Columbus, OH", "state": "OH", "region": "Midwest", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Energy and water benchmarking ordinance",
+        "covers": "Buildings of 50,000+ sq ft, including multifamily complexes that add up to 50,000 sq ft.",
+        "schedule": "Annual reports, due around June 1. A public map shows a subset of results.",
+        "penalties": "Fines for failing to report.",
+        "url": null
+      }
+    },
+    {
+      "slug": "des-moines", "name": "Des Moines", "state": "IA", "region": "Midwest", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Energy and water benchmarking ordinance",
+        "covers": "Commercial, multifamily and municipal buildings of 25,000+ sq ft.",
+        "schedule": "Annual reports due May 1; no improvements required.",
+        "penalties": "Annual fee of up to $500 for non-compliance.",
+        "url": null
+      }
+    },
+    {
+      "slug": "chicago", "name": "Chicago", "state": "IL", "region": "Midwest", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Chicago Energy Benchmarking Ordinance",
+        "covers": "Commercial, institutional (including universities) and residential buildings over 50,000 sq ft.",
+        "schedule": "Annual benchmarking reports.",
+        "penalties": "No performance requirement.",
+        "url": "https://chicago.gov/city/en/progs/env/building-energy-benchmarking---transparency.html"
+      },
+      "data": {"type": "socrata", "domain": "data.cityofchicago.org", "dataset": "xq83-jr8c",
+        "fields": {"id": "id", "name": "property_name", "address": "address", "year": "data_year", "type": "primary_property_type", "gfa": "gross_floor_area_buildings_sq_ft", "score": "energy_star_score", "eui": "site_eui_kbtu_sq_ft", "ghg": "total_ghg_emissions_metric_tons_co2e", "area": "community_area"},
+        "source_url": "https://data.cityofchicago.org/d/xq83-jr8c", "area_label": "Community area"}
+    },
+    {
+      "slug": "evanston", "name": "Evanston", "state": "IL", "region": "Midwest", "type": "city",
+      "policy": {
+        "kind": "beps", "law": "Healthy Buildings Ordinance (benchmarking + performance standards, updated 2025)",
+        "covers": "Buildings of 20,000+ sq ft (condominiums under 50,000 sq ft excluded), including multifamily and institutional buildings.",
+        "schedule": "Annual reports due June 30. Performance standards are being finalized, with the first target year in 2030 and a long-term goal of zero on-site emissions.",
+        "penalties": "Set in the ordinance and rules.",
+        "url": "https://www.cityofevanston.org/departments/city_managers_office/sustainability_resilience/healthy_buildings_ordinance/benchmarking_building_performance_standards_program.php"
+      },
+      "data_link": "https://www.cityofevanston.org/departments/city_managers_office/sustainability_resilience/healthy_buildings_ordinance/benchmarking_building_performance_standards_program.php"
+    },
+    {
+      "slug": "oak-park", "name": "Oak Park", "state": "IL", "region": "Midwest", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Building Benchmarking Ordinance (2023)",
+        "covers": "Buildings of 10,000+ sq ft.",
+        "schedule": "Annual reporting; results are published on a public map.",
+        "penalties": "No performance requirement.",
+        "url": "https://www.oak-park.us/your-government/environmental-sustainability/building-benchmarking"
+      },
+      "data_link": "https://www.oak-park.us/benchmarkingmap"
+    },
+    {
+      "slug": "minneapolis", "name": "Minneapolis", "state": "MN", "region": "Midwest", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Energy Benchmarking Ordinance (Ch. 47.190)",
+        "covers": "Commercial and multifamily buildings of 50,000+ sq ft; city-owned buildings of 25,000+ sq ft.",
+        "schedule": "Annual reports due June 1.",
+        "penalties": "No performance requirement.",
+        "url": null
+      },
+      "data_note": "Minneapolis publishes results as PDFs and a one-building-at-a-time dashboard."
+    },
+    {
+      "slug": "minnesota", "name": "Minnesota (statewide)", "state": "MN", "region": "Midwest", "type": "state",
+      "policy": {
+        "kind": "benchmarking", "law": "Minnesota Statutes 216C.331 (commercial building benchmarking)",
+        "covers": "Buildings of 50,000+ sq ft served by investor-owned utilities in the seven-county metro area or in cities over 50,000 people.",
+        "schedule": "Reports due June 1: buildings of 100,000+ sq ft from 2025, 50,000–99,999 sq ft from 2026.",
+        "penalties": "No performance requirement.",
+        "url": "https://www.revisor.mn.gov/statutes/cite/216C.331"
+      },
+      "data_link": "https://map.benchmarkingmn.org/"
+    },
+    {
+      "slug": "milwaukee", "name": "Milwaukee", "state": "WI", "region": "Midwest", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Milwaukee Efficient Buildings Benchmarking Program (2024)",
+        "covers": "Commercial buildings of 50,000+ sq ft (including apartments) and city/school buildings of 10,000+ sq ft.",
+        "schedule": "Annual reports due September 30; apartment buildings first reported in 2026.",
+        "penalties": "No performance requirement.",
+        "url": "https://city.milwaukee.gov/eco/Buildings-Energy/Homeowners/Sustainable-Commercial-Buildings/Milwaukee-Efficient-Buildings-Benchmarking-Program"
+      },
+      "data_note": "Milwaukee publishes a summary report; building-level results are not yet posted."
+    },
+    {
+      "slug": "madison", "name": "Madison", "state": "WI", "region": "Midwest", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Building Energy Savings Program (2023)",
+        "covers": "Non-residential commercial buildings of 25,000+ sq ft, including tax-exempt owners such as institutions. Apartment buildings are not covered.",
+        "schedule": "Annual benchmarking due June 30; buildings of 50,000+ sq ft also complete a tune-up every four years (first deadline October 30, 2026 for 100,000+ sq ft).",
+        "penalties": "Fines for non-compliance.",
+        "url": "https://www.cityofmadison.com/besp"
+      }
+    },
+    {
+      "slug": "ann-arbor", "name": "Ann Arbor", "state": "MI", "region": "Midwest", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Energy and Water Benchmarking Ordinance (2021)",
+        "covers": "Commercial and multifamily buildings of 20,000+ sq ft.",
+        "schedule": "Annual reports due June 1; results shown on a public map.",
+        "penalties": "No performance requirement.",
+        "url": "https://www.a2gov.org/media/e4cfzf5g/benchmarking-summary-and-process_v2.pdf"
+      }
+    },
+    {
+      "slug": "detroit", "name": "Detroit", "state": "MI", "region": "Midwest", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Energy and Water Benchmarking Ordinance (2023)",
+        "covers": "Buildings of 25,000+ sq ft, phased in from 2024 (largest first); municipal buildings of 10,000+ sq ft.",
+        "schedule": "Annual reporting.",
+        "penalties": "No performance requirement.",
+        "url": "https://detroitmi.gov/sites/detroitmi.localhost/files/2026-02/2025_Benchmarking%20Report%20Final_web.pdf"
+      }
+    },
+    {
+      "slug": "seattle", "name": "Seattle", "state": "WA", "region": "Pacific Northwest", "type": "city",
+      "policy": {
+        "kind": "beps", "law": "Building Emissions Performance Standard (SMC 22.925) + benchmarking",
+        "covers": "Non-residential and multifamily buildings over 20,000 sq ft, including university buildings. Washington's Clean Buildings standard also applies.",
+        "schedule": "Data verification starts in 2027 for the largest buildings; first emissions targets apply in 2031–2035 and tighten every five years, reaching net zero between 2041 and 2050.",
+        "penalties": "Set per compliance interval in the ordinance and rules.",
+        "url": "https://seattle.gov/building-performance-standards"
+      },
+      "data": {"type": "socrata", "domain": "cos-data.seattle.gov", "dataset": "teqw-tu6e",
+        "fields": {"id": "osebuildingid", "name": "buildingname", "address": "address", "year": "datayear", "type": ["epapropertytype", "largestpropertyusetype"], "gfa": "propertygfatotal", "score": "energystarscore", "eui": "siteeui_kbtu_sf", "ghg": "totalghgemissions"},
+        "source_url": "https://cos-data.seattle.gov/d/teqw-tu6e"}
+    },
+    {
+      "slug": "washington-state", "name": "Washington (statewide)", "state": "WA", "region": "Pacific Northwest", "type": "state",
+      "policy": {
+        "kind": "beps", "law": "Clean Buildings Performance Standard",
+        "covers": "Tier 1: buildings over 50,000 sq ft must meet energy-use targets. Tier 2: 20,000–50,000 sq ft plus multifamily over 20,000 sq ft must benchmark and follow operations and maintenance plans.",
+        "schedule": "Tier 1 compliance dates run from June 2026 (over 220,000 sq ft) to June 2028 (50,000–90,000 sq ft). Tier 2 begins July 1, 2027.",
+        "penalties": "Administrative penalties set by the Department of Commerce.",
+        "url": "https://www.commerce.wa.gov/cbps/"
+      }
+    },
+    {
+      "slug": "portland-or", "name": "Portland, OR", "state": "OR", "region": "Pacific Northwest", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Commercial Building Energy Performance Reporting (2015)",
+        "covers": "Commercial buildings of 20,000+ sq ft. Oregon's statewide standard also applies.",
+        "schedule": "Annual reporting; results on a public map.",
+        "penalties": "No performance requirement from the city.",
+        "url": "https://www.portland.gov/bps/climate-action/energy-reporting/commercial-building-energy-performance-map"
+      },
+      "data_link": "https://www.portlandmaps.com/bps/buildingenergy/#/map"
+    },
+    {
+      "slug": "oregon", "name": "Oregon (statewide)", "state": "OR", "region": "Pacific Northwest", "type": "state",
+      "policy": {
+        "kind": "beps", "law": "Oregon Building Performance Standard",
+        "covers": "Tier 1: commercial buildings of 35,000+ sq ft must meet energy-use targets. Tier 2: smaller commercial buildings and multifamily, hospital and school buildings of 35,000+ sq ft benchmark and follow operations plans.",
+        "schedule": "Rules took effect January 2025; first compliance in June 2028.",
+        "penalties": "Set in state rules.",
+        "url": "https://oregonbps.com/"
+      }
+    },
+    {
+      "slug": "san-francisco", "name": "San Francisco", "state": "CA", "region": "California", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Existing Commercial Buildings Energy Performance Ordinance (Environment Code Ch. 20)",
+        "covers": "Non-residential buildings of 10,000+ sq ft (including university buildings); residential buildings of 50,000+ sq ft.",
+        "schedule": "Annual benchmarking; energy audits every five years for non-residential buildings.",
+        "penalties": "No performance requirement.",
+        "url": "https://data.sfgov.org/d/96ck-qcfe"
+      },
+      "data": {"type": "socrata", "domain": "data.sf.gov", "dataset": "96ck-qcfe",
+        "fields": {"id": "parcel_number", "name": "building_name", "address": "building_address", "year": "benchmark_year", "type": "property_type", "gfa": "floor_area", "score": "energy_star_score", "eui": "site_eui", "ghg": "total_ghg_emissions"},
+        "source_url": "https://data.sfgov.org/d/96ck-qcfe"}
+    },
+    {
+      "slug": "berkeley", "name": "Berkeley", "state": "CA", "region": "California", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Building Emissions Saving Ordinance (BESO)",
+        "covers": "Buildings of 15,000+ sq ft benchmark annually; buildings also complete periodic energy assessments.",
+        "schedule": "Annual benchmarking (latest due July 1, 2026).",
+        "penalties": "No performance requirement.",
+        "url": "https://data.cityofberkeley.info/d/5vy5-rwja"
+      },
+      "data": {"type": "socrata_wide", "domain": "data.cityofberkeley.info", "dataset": "5vy5-rwja",
+        "fields": {"id": "beso_id", "name": "property_building_name", "address": "building_address", "type": "beso_property_type", "gfa": "floor_area"},
+        "year_fields": {"score": "^_(20\\d\\d)_energy_star_score$", "eui": "^_(20\\d\\d)_site_eui_kbtu_ft2_?$"},
+        "source_url": "https://data.cityofberkeley.info/d/5vy5-rwja"}
+    },
+    {
+      "slug": "san-jose", "name": "San José", "state": "CA", "region": "California", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Energy and Water Building Performance Ordinance (2018)",
+        "covers": "Commercial and multifamily buildings of 20,000+ sq ft.",
+        "schedule": "Annual benchmarking due May 1; every five years buildings must show good performance or complete an audit, retuning or targeted upgrade (\"Beyond Benchmarking\").",
+        "penalties": "Set in the ordinance.",
+        "url": "https://www.sanjoseca.gov/your-government/departments-offices/energy/climate-smart-san-jose/energy-and-water-building-performance-ordinance"
+      }
+    },
+    {
+      "slug": "brisbane", "name": "Brisbane, CA", "state": "CA", "region": "California", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Building Energy Benchmarking Ordinance (Ord. 644)",
+        "covers": "Private buildings of 10,000+ sq ft; city buildings of 2,000+ sq ft.",
+        "schedule": "Annual reports due May 15.",
+        "penalties": "No performance requirement.",
+        "url": null
+      }
+    },
+    {
+      "slug": "california", "name": "California (statewide)", "state": "CA", "region": "California", "type": "state",
+      "policy": {
+        "kind": "benchmarking", "law": "AB 802 Building Energy Benchmarking Program",
+        "covers": "Buildings over 50,000 sq ft, including multifamily buildings with 17+ residential utility accounts and university buildings. Some cities with their own programs are exempt.",
+        "schedule": "Annual reports due June 1; the Energy Commission publishes data for disclosable buildings.",
+        "penalties": "No performance requirement.",
+        "url": "https://www.energy.ca.gov/programs-and-topics/programs/building-energy-benchmarking-program"
+      }
+    },
+    {
+      "slug": "los-angeles", "name": "Los Angeles", "state": "CA", "region": "California", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Existing Buildings Energy & Water Efficiency (EBEWE) Program",
+        "covers": "Privately owned buildings of 20,000+ sq ft (city-owned 7,500+ sq ft), including multifamily and university buildings.",
+        "schedule": "Annual benchmarking; energy audit and retro-commissioning every five years.",
+        "penalties": "No performance requirement.",
+        "url": "https://www.ladbsservices2.lacity.org/EBEWE"
+      },
+      "data": {"type": "socrata", "domain": "data.lacity.org", "dataset": "9yda-i4ya",
+        "fields": {"id": "building_id", "address": "building_address", "year": "program_year", "type": "primary_property_1", "gfa": "property_gfa_1", "score": "energy_star_score", "eui": "site_eui", "ghg": "total_ghg_emissions"},
+        "source_url": "https://data.lacity.org/d/9yda-i4ya"}
+    },
+    {
+      "slug": "west-hollywood", "name": "West Hollywood", "state": "CA", "region": "California", "type": "city",
+      "policy": {
+        "kind": "beps", "law": "Equitable Building Performance Standards (2025)",
+        "covers": "Buildings of 20,000+ sq ft. Apartment buildings with 5+ units must meet performance standards; condominiums benchmark only.",
+        "schedule": "First benchmarking due September 15, 2026, then May 15 each year. Interim standards in May 2028 and May 2032; final standard in May 2036.",
+        "penalties": "Energy-based standards with compliance paths; no per-ton penalty.",
+        "url": "https://engage.weho.org/buildingperformance"
+      }
+    },
+    {
+      "slug": "san-diego", "name": "San Diego", "state": "CA", "region": "California", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Building Energy Benchmarking Ordinance (2019)",
+        "covers": "Commercial buildings of 50,000+ sq ft; multifamily and mixed-use buildings over 50,000 sq ft with 17+ residential accounts.",
+        "schedule": "Annual reports due June 1.",
+        "penalties": "No performance requirement.",
+        "url": "https://www.sandiego.gov/planning/climate-action/benchmarking"
+      },
+      "data_link": "https://sandiego.beam-portal.org/"
+    },
+    {
+      "slug": "chula-vista", "name": "Chula Vista", "state": "CA", "region": "California", "type": "city",
+      "policy": {
+        "kind": "beps", "law": "Building Energy Saving Ordinance (CVMC 15.62)",
+        "covers": "Properties of 20,000+ sq ft. Master-metered multifamily must meet performance targets or complete audits; individually metered multifamily has a prescriptive path.",
+        "schedule": "Benchmarking due May 20 each year; performance requirements from June 2028.",
+        "penalties": "No per-ton penalty.",
+        "url": "https://chulavista.municipal.codes/CVMC/15.62.010"
+      }
+    },
+    {
+      "slug": "honolulu", "name": "Honolulu", "state": "HI", "region": "Pacific", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Ordinance 22-17 (building benchmarking)",
+        "covers": "Commercial and multifamily buildings over 25,000 sq ft, phased in from 2023.",
+        "schedule": "Annual reports due June 30.",
+        "penalties": "No performance requirement.",
+        "url": null
+      }
+    },
+    {
+      "slug": "austin", "name": "Austin", "state": "TX", "region": "South", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Energy Conservation Audit and Disclosure (ECAD) Ordinance",
+        "covers": "Multifamily properties with 5+ units that are 10+ years old (energy audit every 10 years); commercial buildings of 10,000+ sq ft (annual rating). Applies to Austin Energy customers.",
+        "schedule": "Multifamily audits every 10 years; high-energy-use properties must make improvements.",
+        "penalties": "Set in the ordinance.",
+        "url": "https://austinenergy.com/go/ECAD"
+      }
+    },
+    {
+      "slug": "orlando", "name": "Orlando", "state": "FL", "region": "South", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Building Energy & Water Efficiency Strategy (BEWES)",
+        "covers": "Commercial and multifamily buildings of 50,000+ sq ft; city buildings of 10,000+ sq ft.",
+        "schedule": "Benchmarking due May 1 each year; an energy audit every five years for lower-scoring buildings.",
+        "penalties": "No performance requirement.",
+        "url": "https://www.orlando.gov/Initiatives/Building-Energy-Water-Efficiency-Strategy"
+      },
+      "data": {"type": "socrata", "domain": "data.cityoforlando.net", "dataset": "f63n-kp6t",
+        "fields": {"id": "building_i", "address": "property_a", "year": "year", "type": "primary_us", "gfa": "building_s", "score": "energy_sta", "eui": "site_energ", "ghg": "total_annu"},
+        "source_url": "https://data.cityoforlando.net/d/f63n-kp6t"}
+    },
+    {
+      "slug": "miami", "name": "Miami", "state": "FL", "region": "South", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Building Efficiency 305 (BE305)",
+        "covers": "Commercial and multifamily buildings of 20,000+ sq ft (multifamily with 5+ units).",
+        "schedule": "Benchmarking due June 30 each year; retuning every five years for 50,000+ sq ft starting in 2028.",
+        "penalties": "No performance requirement.",
+        "url": "https://www.benchmark305.com/how-to-comply"
+      }
+    },
+    {
+      "slug": "colorado", "name": "Colorado (statewide)", "state": "CO", "region": "Mountain", "type": "state",
+      "policy": {
+        "kind": "beps", "law": "Building Performance Colorado (HB21-1286, amended 2025)",
+        "covers": "Commercial, multifamily and public buildings of 50,000+ sq ft, including university buildings.",
+        "schedule": "Annual benchmarking; performance targets are mandatory from 2030.",
+        "penalties": "Flat per-violation fines set by the state, applied from 2030 for missed targets.",
+        "url": "https://energyoffice.colorado.gov/bpc"
+      }
+    },
+    {
+      "slug": "denver", "name": "Denver", "state": "CO", "region": "Mountain", "type": "city",
+      "policy": {
+        "kind": "beps", "law": "Energize Denver",
+        "covers": "Commercial and multifamily buildings of 25,000+ sq ft (smaller buildings have separate requirements), including university buildings.",
+        "schedule": "Benchmarking due June 1 each year. Energy-use-intensity targets in 2025, 2027 and 2030; extensions and adjustments available, with extra options for equity-priority buildings.",
+        "penalties": "Per-kBtu penalties for missing a target; owners may reinvest part of a penalty in efficiency upgrades.",
+        "url": "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Climate-Action-Sustainability-and-Resiliency/Regulations/Energize-Denver/Large-Buildings/Benchmark"
+      },
+      "data": {"type": "arcgis_hub", "hub": "https://opendata-geospatialdenver.hub.arcgis.com", "query": "Energize Denver Master Dataset", "title_regex": "Energize Denver (20\\d\\d).*Master Dataset", "max_years": 3,
+        "fallback_url": "https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/arcgis/rest/services/ODC__2022_Final_Master_Dataset/FeatureServer/28",
+        "fields": {"id": "Building_ID", "name": "Property_Name", "address": "Street", "year": "Reporting_Year", "type": ["Primary_Property_Type_Epa_Calcu", "Master_Property_Type"], "gfa": "Master_Sq_Ft", "score": "Energy_Star_Score", "eui": "Site_EUI__kBtu_Sq_Ft_", "ghg": "Total_GHG_Emissions__Metric_Ton"},
+        "source_url": "https://opendata-geospatialdenver.hub.arcgis.com"}
+    },
+    {
+      "slug": "lakewood", "name": "Lakewood, CO", "state": "CO", "region": "Mountain", "type": "city",
+      "policy": {
+        "kind": "beps", "law": "Building Performance Colorado (state program; no city ordinance)",
+        "covers": "Buildings of 50,000+ sq ft under the state program.",
+        "schedule": "Annual state benchmarking; state performance targets from 2030.",
+        "penalties": "State fines from 2030.",
+        "url": "https://energyoffice.colorado.gov/bpc"
+      }
+    },
+    {
+      "slug": "aspen", "name": "Aspen", "state": "CO", "region": "Mountain", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Building IQ (2022)",
+        "covers": "Multifamily buildings of 15,000+ sq ft and commercial buildings of 5,000+ sq ft. Buildings of 50,000+ sq ft also fall under Building Performance Colorado.",
+        "schedule": "Annual reports due June 1.",
+        "penalties": "No city performance penalty; state rules apply from 2030 for 50,000+ sq ft.",
+        "url": "https://aspen.gov/1547/Building-IQ"
+      }
+    },
+    {
+      "slug": "fort-collins", "name": "Fort Collins", "state": "CO", "region": "Mountain", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Building Energy & Water Scoring (BEWS)",
+        "covers": "Commercial and multifamily buildings of 5,000+ sq ft (multifamily under three stories exempt). Buildings of 50,000+ sq ft also fall under Building Performance Colorado.",
+        "schedule": "Annual scoring; results on a public map.",
+        "penalties": "No city performance penalty.",
+        "url": "https://www.fortcollins.gov/Services/Utilities/Commercial-Utilities/Building-Energy-and-Water-Scoring-BEWS"
+      }
+    },
+    {
+      "slug": "reno", "name": "Reno", "state": "NV", "region": "Mountain", "type": "city",
+      "policy": {
+        "kind": "beps", "law": "Energy & Water Efficiency Program (RMC 14.30)",
+        "covers": "Multifamily and commercial buildings of 30,000+ sq ft; city buildings of 10,000+ sq ft.",
+        "schedule": "Benchmarking due April 1. Every seven years from 2026, buildings must meet a performance path or complete an energy audit or retro-commissioning.",
+        "penalties": "Warnings, then escalating fines for not reporting.",
+        "url": "https://reno.gov/community/environmental-services/energy-water-efficiency.php"
+      }
+    },
+    {
+      "slug": "st-louis", "name": "St. Louis", "state": "MO", "region": "Midwest", "type": "city",
+      "policy": {
+        "kind": "beps", "law": "Building Energy Performance Standard (Ordinance 71132)",
+        "covers": "Commercial, multifamily, institutional and municipal buildings of 50,000+ sq ft.",
+        "schedule": "Annual benchmarking; four-year compliance cycles (six years for affordable housing) with site-EUI targets by property type.",
+        "penalties": "Daily violations set by the Building Commissioner, or an alternative compliance payment.",
+        "url": "https://www.stlouis-mo.gov/government/city-laws/ordinances/ordinance.cfm?ord=71132"
+      },
+      "data_link": "https://st-louis.beam-portal.org/"
+    },
+    {
+      "slug": "kansas-city", "name": "Kansas City, MO", "state": "MO", "region": "Midwest", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Energy Empowerment Ordinance (2015)",
+        "covers": "Commercial and multifamily buildings of 50,000+ sq ft; municipal buildings of 10,000+ sq ft.",
+        "schedule": "Annual benchmarking.",
+        "penalties": "Warning, then a fine of up to $500 if not fixed within 60 days.",
+        "url": "https://www.buildingrating.org/jurisdiction/KansasCityMO"
+      },
+      "data": {"type": "socrata_discover", "domain": "data.kcmo.org", "query": "Energy and Water Consumption Benchmarking Community", "name_regex": "^(20\\d\\d) Kansas City Energy and Water Consumption Benchmarking for Community", "max_datasets": 3,
+        "fields": {"id": "benchmarking_id", "name": "building_name", "address": "building_address", "year": "submission_year", "type": "primary_type", "gfa": "gross_floor_area", "score": "energy_star_score", "eui": ["site_eui", "weather_normalized_site_eui"], "ghg": {"sum": ["direct_ghg_emissions_metric", "indirect_ghg_emissions_metric"]}},
+        "source_url": "https://data.kcmo.org"}
+    },
+    {
+      "slug": "clayton", "name": "Clayton, MO", "state": "MO", "region": "Midwest", "type": "city",
+      "policy": {
+        "kind": "benchmarking", "law": "Building Energy Benchmarking (Ordinance 6919, 2025)",
+        "covers": "Properties of 100,000+ sq ft.",
+        "schedule": "Annual reporting; the first deadline has not been published yet.",
+        "penalties": "Not yet published.",
+        "url": null
+      }
+    }
+  ]
+}
