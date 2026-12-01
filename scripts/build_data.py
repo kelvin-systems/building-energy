@@ -337,40 +337,62 @@ def fetch_ckan_xlsx(src, label):
         fname = urllib.parse.unquote(url.split("?")[0].rsplit("/", 1)[-1])
         m = pat.search(fname)
         if m and fname.lower().endswith((".xlsx", ".xlsm")):
-            files.append((int(m.group(1)) + src.get("year_offset", 0), url, fname))
+            files.append((int(m.group(1)) + src.get("year_offset", 0), url, fname, res))
     if not files:
         raise RuntimeError(f"{label}: no files matched {src['file_regex']}")
-    files.sort(reverse=True)
+    files.sort(key=lambda f: f[0], reverse=True)
+    base = src["base"].rstrip("/")
+
+    def from_xlsx(url):
+        wb = openpyxl.load_workbook(io.BytesIO(http_get(url)), read_only=True, data_only=True)
+        it = wb.worksheets[0].iter_rows(values_only=True)
+        for r in it:
+            cells = [str(c).strip() if c is not None else "" for c in r]
+            if any(src["header_contains"].lower() == c.lower() for c in cells):
+                return cells, ({h: v for h, v in zip(cells, r2) if h} for r2 in it)
+        raise RuntimeError("header row not found")
+
+    def from_datastore(res_id):
+        # Fallback when the file download fails: CKAN's datastore API serves the same table as JSON.
+        out, offset = [], 0
+        while True:
+            q = urllib.parse.urlencode({"resource_id": res_id, "limit": 10000, "offset": offset})
+            page = get_json(f"{base}/api/3/action/datastore_search?{q}")["result"]
+            recs = page.get("records", [])
+            out.extend({k: v for k, v in r.items() if k != "_id"} for r in recs)
+            offset += len(recs)
+            if not recs or offset >= page.get("total", 0):
+                break
+        header = [f["id"] for f in page.get("fields", []) if f["id"] != "_id"]
+        return header, iter(out)
+
     seen_years, rows = set(), []
-    for year, url, fname in files:
+    for year, url, fname, res in files:
         if year in seen_years:
             continue
         if len(seen_years) >= src.get("max_files", 3):
             break
         try:
-            wb = openpyxl.load_workbook(io.BytesIO(http_get(url)), read_only=True, data_only=True)
-            ws = wb.worksheets[0]
-            it = ws.iter_rows(values_only=True)
-            header = None
-            for r in it:
-                cells = [str(c).strip() if c is not None else "" for c in r]
-                if any(src["header_contains"].lower() == c.lower() for c in cells):
-                    header = cells
-                    break
-            if not header:
-                raise RuntimeError("header row not found")
+            try:
+                header, records = from_xlsx(url)
+                how = "file"
+            except Exception as exc:
+                if not res.get("datastore_active"):
+                    raise
+                log(f"    {label}: {fname} download failed ({str(exc)[:60]}), using datastore API")
+                header, records = from_datastore(res["id"])
+                how = "datastore"
             resolved = resolve_all(src["fields"], [h for h in header if h], label)
             n = 0
-            for r in it:
-                row = {h: v for h, v in zip(header, r) if h}
+            for row in records:
                 if not any(v not in (None, "") for v in row.values()):
                     continue
                 rows.append(to_std(row, resolved, fixed_year=year))
                 n += 1
             seen_years.add(year)
-            log(f"    {label}: {n:,} rows from {fname} (data year {year})")
+            log(f"    {label}: {n:,} rows from {fname} via {how} (data year {year})")
         except Exception as exc:
-            log(f"  ! {label}: skipped {fname}: {exc}")
+            log(f"  ! {label}: skipped {fname}: {str(exc)[:200]}")
     if not rows:
         raise RuntimeError(f"{label}: no usable files")
     return rows
