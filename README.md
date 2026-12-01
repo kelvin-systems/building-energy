@@ -28,7 +28,8 @@ For each one the pipeline downloads every published year, keeps only multifamily
 
 Notes:
 - **Denver:** the newest year on Denver's public portal is 2023 data. The pipeline searches Denver's open-data hub each week and switches automatically when a newer dataset is published.
-- **Boston** publishes Excel files. The workflow installs `openpyxl` to read them.
+- **Boston** publishes Excel files; the workflow installs `openpyxl` to read them. As of December 2026 Boston's file downloads return a server error, so the pipeline falls back to Boston's datastore API, which currently goes up to 2023 data. When the downloads work again, the 2024 and 2025 files are picked up automatically.
+- **Data cleaning:** emissions above 25 kg CO₂e/ft² (multifamily) or 60 kg/ft² (university), or with an implausible EUI, are treated as reporting errors and left out.
 - The other 39 jurisdictions don't publish downloadable building-level data (or publish only a map or PDF). Their pages show the law and incentives, with a link to whatever the city does publish.
 
 ## Adding or editing content
