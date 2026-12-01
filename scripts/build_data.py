@@ -474,13 +474,19 @@ def segment_of(ptype):
 # Emissions above these intensities (kg CO2e per ft2) are almost always data-entry errors
 # (for example kg reported as metric tons), so the emissions value is dropped.
 MAX_GHG_INTENSITY = {"multifamily": 25, "university": 60}
+# Plausible site EUI range (kBtu/ft2). Outside it the energy data is a reporting error, so the
+# EUI, the ENERGY STAR score calculated from it and the emissions are all dropped.
+EUI_RANGE = {"multifamily": (10, 400), "university": (10, 1000)}
 
 
 def clean(raw):
     score, eui, ghg, gfa = num(raw.get("score")), num(raw.get("eui")), num(raw.get("ghg")), num(raw.get("gfa"))
     ptype = text(raw.get("type"))
     seg = segment_of(ptype)
-    eui_ok = eui is not None and 1 <= eui < 1000
+    lo, hi = EUI_RANGE.get(seg, (10, 1000))
+    eui_ok = eui is not None and lo <= eui <= hi
+    if eui is not None and not eui_ok:
+        score = None
     gfa = gfa if gfa is not None and 0 < gfa < 100_000_000 else None
     ghg = ghg if ghg is not None and 0 <= ghg < 5_000_000 else None
     if ghg is not None and eui is not None and not eui_ok:
@@ -577,7 +583,7 @@ def summarize_data(jur, raw_rows):
     seg = {s: [r for r in recs if r["segment"] == s] for s in SEGMENTS}
 
     def ranked(rs, best=True):
-        pool = [r for r in rs if r["score"] is not None and (r["gfa"] or 0) >= RANK_MIN_SQFT]
+        pool = [r for r in rs if r["score"] is not None and r["eui"] is not None and (r["gfa"] or 0) >= RANK_MIN_SQFT]
         key = (lambda r: (-r["score"], r["eui"] or 1e9)) if best else (lambda r: (r["score"], -(r["eui"] or 0)))
         return [building_row(r) for r in sorted(pool, key=key)[:10]]
 
