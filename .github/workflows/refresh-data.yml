@@ -41,5 +41,6 @@ jobs:
             echo "No changes."
           else
             git commit -m "Refresh building energy data $(date -u +%Y-%m-%d)"
+            git pull --rebase origin main
             git push
           fi
