@@ -589,7 +589,8 @@ def summarize_data(jur, raw_rows):
         if len(euis) >= 50:
             lo, hi = euis[int(len(euis) * 0.02)], euis[int(len(euis) * 0.98) - 1]
             pool = [r for r in pool if lo <= r["eui"] <= hi]
-        key = (lambda r: (-r["score"], r["eui"] or 1e9)) if best else (lambda r: (r["score"], -(r["eui"] or 0)))
+        # Ties on score (common at 100 and 1) go to the larger building.
+        key = (lambda r: (-r["score"], -(r["gfa"] or 0))) if best else (lambda r: (r["score"], -(r["gfa"] or 0)))
         return [building_row(r) for r in sorted(pool, key=key)[:10]]
 
     areas = []
