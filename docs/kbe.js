@@ -168,8 +168,8 @@
       kpis([
         [fmt(c.jurisdictions), "Jurisdictions tracked"],
         [fmt(c.beps), "With performance standards"],
-        [compact(c.mf_buildings), "Multifamily buildings analysed"],
-        [compact(c.univ_buildings), "University buildings analysed"],
+        [compact(c.mf_buildings), "Multifamily buildings analyzed"],
+        [compact(c.univ_buildings), "University buildings analyzed"],
         [fmt(c.programs), "Incentive programs listed"]
       ]) +
 
