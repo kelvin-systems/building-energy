@@ -471,21 +471,34 @@ def segment_of(ptype):
     return None
 
 
+# Emissions above these intensities (kg CO2e per ft2) are almost always data-entry errors
+# (for example kg reported as metric tons), so the emissions value is dropped.
+MAX_GHG_INTENSITY = {"multifamily": 25, "university": 60}
+
+
 def clean(raw):
     score, eui, ghg, gfa = num(raw.get("score")), num(raw.get("eui")), num(raw.get("ghg")), num(raw.get("gfa"))
     ptype = text(raw.get("type"))
+    seg = segment_of(ptype)
+    eui_ok = eui is not None and 1 <= eui < 1000
+    gfa = gfa if gfa is not None and 0 < gfa < 100_000_000 else None
+    ghg = ghg if ghg is not None and 0 <= ghg < 5_000_000 else None
+    if ghg is not None and eui is not None and not eui_ok:
+        ghg = None  # energy use is implausible, so emissions derived from it are too
+    if ghg is not None and gfa and ghg * 1000 / gfa > MAX_GHG_INTENSITY.get(seg, 60):
+        ghg = None
     return {
         "id": text(raw.get("id")) or text(raw.get("address")),
         "year": year_of(raw.get("year")),
         "name": title_case(text(raw.get("name"))),
         "address": title_case(text(raw.get("address"))),
         "type": ptype or "Unspecified",
-        "segment": segment_of(ptype),
+        "segment": seg,
         "area": title_case(text(raw.get("area"))),
         "score": score if score is not None and 1 <= score <= 100 else None,
-        "eui": eui if eui is not None and 0 < eui < 1000 else None,
-        "ghg": ghg if ghg is not None and 0 <= ghg < 5_000_000 else None,
-        "gfa": gfa if gfa is not None and 0 < gfa < 100_000_000 else None,
+        "eui": eui if eui_ok else None,
+        "ghg": ghg,
+        "gfa": gfa,
     }
 
 
