@@ -111,6 +111,11 @@ def build_fixtures():
                 url = f"https://data.boston.gov/dataset/x/resource/{y}/download/{fname}"
                 BYTES[url] = buf.getvalue()
                 res.append({"url": url})
+            # 2024 file: download is broken (as on the live portal), datastore API works; values come back as strings.
+            hdr = [v if isinstance(v, str) else (v.get("field") if isinstance(v, dict) else v[0]) for v in src["fields"].values()]
+            ds_rows = [{h: (None if as_cols(src["fields"], r).get(h) is None else str(as_cols(src["fields"], r).get(h))) for h in hdr} for r in fake_records(80, [2023])]
+            DATA[("ds", "ds2024")] = {"fields": [{"id": "_id"}] + [{"id": h} for h in hdr], "rows": ds_rows}
+            res.append({"url": "https://data.boston.gov/dataset/x/resource/ds2024/download/2024-reported-energy-and-water-metrics-1.xlsx", "id": "ds2024", "datastore_active": True})
             res.append({"url": "https://data.boston.gov/x/2024-detailed-data-dictionary.xlsx"})
             DATA[("ckan", src["package"])] = {"result": {"resources": res}}
 
@@ -134,6 +139,11 @@ def fake_get_json(url, **kw):
         return DATA[("cat", qs["domains"][0])]
     if "/api/search/v1/" in url:
         return DATA[("hub", f"{u.scheme}://{u.netloc}")]
+    if "datastore_search" in url:
+        d = DATA[("ds", qs["resource_id"][0])]
+        off, n = int(qs["offset"][0]), int(qs["limit"][0])
+        recs = [dict(r, _id=i) for i, r in enumerate(d["rows"])][off:off + n]
+        return {"result": {"records": recs, "total": len(d["rows"]), "fields": d["fields"]}}
     if "package_show" in url:
         return DATA[("ckan", qs["id"][0])]
     base = url.split("?")[0]
