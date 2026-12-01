@@ -143,3 +143,44 @@
 .kbe-foot { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--kbe-line); font-size: 13px; color: var(--kbe-muted); display: grid; gap: 8px; }
 .kbe-loading, .kbe-error { padding: 44px; text-align: center; color: var(--kbe-muted); border: 1px dashed var(--kbe-line); border-radius: var(--kbe-radius); }
 .kbe-banner { margin-top: 18px; padding: 10px 16px; border-radius: 8px; font-size: 15px; background: var(--kbe-cream); border-left: 4px solid var(--kbe-green); }
+
+/* ---- v2: jurisdictions, policy, incentives ---- */
+.kbe-tabs button[aria-pressed="true"] { background: var(--kbe-blue); color: #fff; }
+.kbe-filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.kbe-filters .kbe-tabs { margin-bottom: 0; }
+.kbe-search { font: inherit; font-size: 15px; padding: 9px 16px; border-radius: 300px; border: 1px solid color-mix(in srgb, var(--kbe-ink) 30%, transparent); background: #fff; color: var(--kbe-ink); min-width: 240px; }
+.kbe-search:focus-visible { outline: 3px solid var(--kbe-green); outline-offset: 2px; }
+.kbe-empty { text-align: center; color: var(--kbe-muted); padding: 24px !important; }
+.kbe-kind { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .02em; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.kbe-kind.k-beps { background: var(--kbe-green); color: #fff; }
+.kbe-kind.k-benchmarking { background: color-mix(in srgb, var(--kbe-blue) 14%, #fff); color: var(--kbe-blue); }
+.kbe-kind.k-none { background: var(--kbe-none); color: var(--kbe-ink); }
+.kbe-policy { background: #fff; border-radius: 16px; padding: 28px 32px; }
+.kbe-policy-head { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.kbe-policy-head h3 { margin: 0; }
+.kbe-policy dl { margin: 20px 0 0; display: grid; gap: 14px; }
+.kbe-prow { display: grid; grid-template-columns: 160px 1fr; gap: 16px; border-top: 1px solid color-mix(in srgb, var(--kbe-ink) 12%, transparent); padding-top: 14px; }
+.kbe-prow dt { font-weight: 600; } .kbe-prow dd { margin: 0; }
+.kbe-src { margin: 18px 0 0; font-size: 14px; color: var(--kbe-muted); }
+.kbe-group { margin: 28px 0 12px; }
+.kbe-inc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.kbe-inc { background: #fff; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; }
+.kbe-inc h4 { font-family: var(--kbe-serif); font-size: 19px; font-weight: 500; margin: 12px 0 4px; line-height: 1.3; }
+.kbe-inc p { margin: 0 0 10px; font-size: 15px; }
+.kbe-inc .kbe-admin { font-size: 13px; color: var(--kbe-muted); }
+.kbe-inc-foot { margin-top: auto !important; font-size: 14px !important; }
+.kbe-inc-top { display: flex; flex-wrap: wrap; gap: 6px; }
+.kbe-status, .kbe-tag { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+.kbe-status.s-open { background: color-mix(in srgb, var(--kbe-green) 18%, #fff); color: #3f7a1f; }
+.kbe-status.s-limited { background: color-mix(in srgb, var(--kbe-C) 22%, #fff); color: #7a5410; }
+.kbe-status.s-closed { background: var(--kbe-none); color: var(--kbe-ink); }
+.kbe-status.s-check { background: color-mix(in srgb, var(--kbe-blue) 12%, #fff); color: var(--kbe-blue); }
+.kbe-tag { background: var(--kbe-cream); color: var(--kbe-ink); border: 1px solid color-mix(in srgb, var(--kbe-ink) 15%, transparent); }
+.kbe-muted { color: var(--kbe-muted); }
+.kbe-chip { display: inline-block; margin: 0 6px 8px 0; padding: 6px 14px; border-radius: 300px; background: #fff; color: var(--kbe-ink) !important; text-decoration: none !important; font-size: 14px; }
+.kbe-chip:hover { background: var(--kbe-neon); }
+.kbe-nodata { background: #fff; border-radius: 16px; padding: 28px 32px; }
+.kbe-section-sm { margin-top: 28px; }
+@media (max-width: 640px) { .kbe-prow { grid-template-columns: 1fr; gap: 4px; } .kbe-policy, .kbe-nodata { padding: 22px; } .kbe-search { min-width: 0; width: 100%; } }
+.kbe-policy-head h3 { font-size: 26px; line-height: 1.25; }
+.kbe-policy .kbe-src { margin-top: 26px; }
